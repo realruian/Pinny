@@ -80,6 +80,7 @@
         "preferences-general.",
         "preferences-history.",
         "preferences-menubar.",
+        "preferences-workflow.",
         "preferences.tab."
       ]
     },

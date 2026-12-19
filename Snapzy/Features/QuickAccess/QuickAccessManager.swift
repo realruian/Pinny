@@ -1072,7 +1072,10 @@ final class QuickAccessManager: ObservableObject {
     // removeItem/removeScreenshot deletes temp files, which would cause
     // reads to fail if done after removal.
     if isVideo {
-      ClipboardHelper.copyMediaFile(from: url)
+      guard ClipboardHelper.copyMediaFile(from: url) else {
+        AppToastManager.shared.show(message: L10n.Common.mediaCopyFailed, style: .error)
+        return
+      }
       DiagnosticLogger.shared.log(
         .info,
         .clipboard,

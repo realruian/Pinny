@@ -8,7 +8,7 @@
 import CoreGraphics
 import AppKit
 
-struct SpotlightRegion {
+nonisolated struct SpotlightRegion {
   let rect: CGRect
   let cornerRadius: CGFloat
   let opacity: CGFloat  // darkness strength, clamped 0.1...0.9

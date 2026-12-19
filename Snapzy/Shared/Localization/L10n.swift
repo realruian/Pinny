@@ -1039,6 +1039,11 @@ nonisolated enum L10n {
       defaultValue: "Copy to Clipboard",
       comment: "Generic copy to clipboard button title"
     )
+    static let mediaCopyFailed = string(
+      "common.media-copy-failed",
+      defaultValue: "Couldn’t copy the recording. Please save it instead.",
+      comment: "Failed to put a recorded file on the clipboard"
+    )
     static let copiedToClipboard = string(
       "common.copied-to-clipboard",
       defaultValue: "Copied to clipboard",

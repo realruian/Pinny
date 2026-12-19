@@ -71,7 +71,7 @@ Pinny 将区域截图、界面元素识别、原位标注、逐帧滚动长截�
 - **原位循环播放与按需转 GIF**：
   - 停止后立即在选区原位置、原尺寸循环播放刚录制的视频，下方操作栏提供暂停/播放、进度条、`MP4 / GIF` 胶囊切换、重录、复制（`↩` / `⌘C`）、保存（`⌘S`）与关闭（`⎋`）。
   - 录制全程采用高帧率 MP4；切到 `GIF` 时仅在点击复制或保存时按需流式转换（仅被点击按钮变为加载指示器，防止连按重复转换）。
-  - **重录可返回**：点击「重录」先隐藏播放窗并打开带独立「返回」（`ArrowLeft02`）按钮的准备栏；按 `⎋` 或点击返回即可回到刚才那段录像，只有真正开始新录制时才丢弃旧录像；未复制也未保存就点击关闭时会弹窗确认。
+  - **重录可返回**：点击「重录」先隐藏播放窗并打开带独立「返回」（`ArrowLeft02`）按钮的准备栏；按 `⎋` 或点击返回即可回到刚才那段录像，新录制成功输出文件后才丢弃旧录像，失败时恢复原回放；未复制也未保存就点击关闭时会弹窗确认。
 
 ### 5. 输出与纯图贴图（`F2`）
 
@@ -136,7 +136,7 @@ Pinny 将区域截图、界面元素识别、原位标注、逐帧滚动长截�
 | **录屏准备栏** | `↩` | 开始录制当前选区 |
 | | `⎋` | 返回截图工具栏（若从「重录」进入，则回到上一段录像回放） |
 | **录制进行中** | `F1` / 点击停止 | 停止录制并进入原位循环回放 |
-| **原位回放栏** | `↩` / `⌘C` | 按当前所选格式（`MP4` 或 `GIF`）复制文件到剪贴板并关闭 |
+| **原位回放栏** | `↩` / `⌘C` | 按当前所选格式（`MP4` 或 `GIF`）复制文件到剪贴板 |
 | | `⌘S` | 按当前所选格式保存至导出目录 |
 | | `⎋` | 关闭回放（若未复制也未保存会先提示确认） |
 
@@ -153,27 +153,29 @@ Pinny 将区域截图、界面元素识别、原位标注、逐帧滚动长截�
 
 ## 构建与安装
 
-**环境要求**：macOS 13.0+（原生液态玻璃需 macOS 26+），Xcode 15.0+，Apple Silicon (`arm64`)。
+### 下载安装
 
-日常安装使用 **Release 优化构建**配合本地稳定证书签名，以确保覆盖更新后 macOS 的「屏幕录制」「辅助功能」与「麦克风」TCC 权限持久有效。
+从 [GitHub Releases](https://github.com/realruian/Pinny/releases/latest) 下载 DMG，将 Pinny 拖到「应用程序」。适用于 Apple Silicon 和 macOS 13 及以上版本。首次使用截图和窗口识别时，按需授予屏幕录制和辅助功能权限。
 
-### 一键编译、签名与安装（推荐）
+公开包使用临时签名，未经 Apple 公证。macOS 可能阻止首次启动，更新后可能需要重新授权。请先核对下载来源和发布页的 SHA-256。通过设置侧栏底部的 Pinny 按钮查看新版。
+
+公开版使用 `io.github.realruian.Pinny`。它与本地预览版共用 `~/.config/pinny`，系统权限分开管理。请勿同时运行两个版本。
+
+### 本地构建
+
+使用 Xcode 26 或更高版本，在命令中填入本机已有的稳定签名身份。
 
 ```bash
-./scripts/install-pinny.sh --identity 'V2Do Dev'
+./scripts/install-pinny.sh --identity '你的签名身份'
 ```
 
-该脚本会自动完成以下步骤：
-1. 编译 `Release` 优化版（`../build/release`）；
-2. 调用 `scripts/package-preview.py` 将产物打包为 `../build/preview-staged/Pinny.app`（Bundle ID `com.tianruian.openshot.preview`，移除 Sparkle 自动更新并用指定证书执行 `--deep --strict` 签名验证）；
-3. 退出正在运行的 Pinny，将旧版 `/Applications/Pinny.app` 备份为单份 `.bak` 回退包（`../build/preview/`），覆盖安装至 `/Applications/Pinny.app` 并启动。
+脚本构建 arm64 Release 并安装本地预览版（`com.tianruian.openshot.preview`）。原预览版备份在 `../build/preview/`。已有编译产物可加 `--skip-build`。脚本会拒绝覆盖其他标识的应用。
 
-> 若已编译好 Release 产物、仅需重新打包安装，可加 `--skip-build`：
-> ```bash
-> ./scripts/install-pinny.sh --identity 'V2Do Dev' --skip-build
-> ```
+用同一份 Release 构建产物制作公开 DMG（不安装）：
 
-安装后请在 **设置 → 权限** 与 **设置 → 截图** 中确认「屏幕录制」「辅助功能」为已授予，「自动检测窗口」与「识别窗口内部元素」为开启状态。
+```bash
+python3 scripts/package-release.py ../build/release/Build/Products/Release/Snapzy.app ../build/packages/checkouts
+```
 
 ---
 

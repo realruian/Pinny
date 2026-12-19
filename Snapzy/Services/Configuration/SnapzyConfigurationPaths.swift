@@ -33,9 +33,11 @@ nonisolated enum SnapzyConfigurationPaths {
       .path
   }
 
-  /// Pinny is packaged under this bundle ID; it keeps its own config so it never
-  /// shares (and overwrites) the upstream Snapzy builds' `~/.config/snapzy`.
-  static let pinnyBundleIdentifier = "com.tianruian.openshot.preview"
+  static let pinnyBundleIdentifier = AppBundleIdentity.previewIdentifier
+
+  private static func isPinny(_ identifier: String?) -> Bool {
+    identifier == pinnyBundleIdentifier || identifier == AppBundleIdentity.publicIdentifier
+  }
 
   static func suggestedConfigURL(
     homeDirectory: URL,
@@ -51,7 +53,7 @@ nonisolated enum SnapzyConfigurationPaths {
   ) -> URL {
     homeDirectory
       .appendingPathComponent(".config", isDirectory: true)
-      .appendingPathComponent(bundleIdentifier == pinnyBundleIdentifier ? "pinny" : "snapzy", isDirectory: true)
+      .appendingPathComponent(isPinny(bundleIdentifier) ? "pinny" : "snapzy", isDirectory: true)
   }
 
   /// First Pinny launch with the separate config: start from the shared Snapzy file once.
@@ -60,7 +62,7 @@ nonisolated enum SnapzyConfigurationPaths {
     homeDirectory: URL = userHomeDirectory,
     bundleIdentifier: String? = Bundle.main.bundleIdentifier
   ) {
-    guard bundleIdentifier == pinnyBundleIdentifier else { return }
+    guard isPinny(bundleIdentifier) else { return }
     let fileManager = FileManager.default
     let pinnyDirectory = suggestedConfigDirectoryURL(homeDirectory: homeDirectory, bundleIdentifier: bundleIdentifier)
     let legacyURL = suggestedConfigURL(homeDirectory: homeDirectory, bundleIdentifier: nil)

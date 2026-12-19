@@ -21,12 +21,12 @@ final class PinnyRecordingController: ObservableObject {
 
   private let recorder = ScreenRecordingManager.shared
   private var phase: Phase = .idle
+  private var stopRequestedDuringStartup = false
   private var selection: CGRect = .zero
   private var frameWindow: PinnyRecordingFrameWindow?
   private var barWindow: PinnyRecordingBarWindow?
   private var playback: PinnyRecordingPlayback?
-  /// Re-record keeps the previous recording hidden until the new one starts, so Esc on the
-  /// prep bar can bring it back.
+  /// Keep the previous recording until its replacement produces a file.
   private var parkedPlayback: (playback: PinnyRecordingPlayback, selection: CGRect)?
   private var discardsParkedPlayback = false
   private var onRecordingEnded: (() -> Void)?
@@ -69,9 +69,8 @@ final class PinnyRecordingController: ObservableObject {
       onRecordingEnded()
       return
     }
-    // A new recording replaces the one parked by re-record.
-    parkedPlayback?.playback.close(discardUnexported: true, reactivatePreviousApp: false)
-    parkedPlayback = nil
+    discardsParkedPlayback = false
+    stopRequestedDuringStartup = false
     phase = .starting
     selection = rect.integral
     self.onRecordingEnded = onRecordingEnded
@@ -134,13 +133,13 @@ final class PinnyRecordingController: ObservableObject {
         )
         try await recorder.startRecording()
         phase = .recording
+        if stopRequestedDuringStartup { stop() }
       } catch let error as RecordingError {
         DiagnosticLogger.shared.logError(.recording, error, "Pinny recording setup failed")
         closeRecordingChrome()
         if case .alreadyActive = error {
           // Another recording owns the recorder; leave it alone.
-          endRecordingPhase()
-          phase = .idle
+          finishFailedRecording()
           return
         }
         await recorder.cancelRecording()
@@ -149,15 +148,13 @@ final class PinnyRecordingController: ObservableObject {
           return
         }
         showFailure(error.localizedDescription)
-        endRecordingPhase()
-        phase = .idle
+        finishFailedRecording()
       } catch {
         DiagnosticLogger.shared.logError(.recording, error, "Pinny recording setup failed")
         await recorder.cancelRecording()
         closeRecordingChrome()
         showFailure(error.localizedDescription)
-        endRecordingPhase()
-        phase = .idle
+        finishFailedRecording()
       }
     }
   }
@@ -168,25 +165,23 @@ final class PinnyRecordingController: ObservableObject {
   }
 
   func stop() {
-    guard phase == .recording || phase == .starting else { return }
-    guard phase == .recording else {
-      // Still preparing: stop as soon as it has started.
-      Task { @MainActor in
-        while phase == .starting { try? await Task.sleep(nanoseconds: 50_000_000) }
-        stop()
-      }
+    if phase == .starting {
+      stopRequestedDuringStartup = true
       return
     }
+    guard phase == .recording else { return }
     phase = .stopping
     Task {
       let url = await recorder.stopRecording()
       closeRecordingChrome()
-      endRecordingPhase()
-      guard let url else {
-        phase = .idle
+      guard let url, Self.hasRecordingOutput(url) else {
+        finishFailedRecording()
         showFailure(L10n.PinnyRecording.noOutput)
         return
       }
+      endRecordingPhase()
+      parkedPlayback?.playback.close(discardUnexported: true, reactivatePreviousApp: false)
+      parkedPlayback = nil
       SoundManager.play("Glass")
       showPlayback(url: url)
     }
@@ -200,8 +195,7 @@ final class PinnyRecordingController: ObservableObject {
     Task {
       await recorder.cancelRecording()
       closeRecordingChrome()
-      endRecordingPhase()
-      phase = .idle
+      finishFailedRecording()
       showFailure(error.localizedDescription)
     }
   }
@@ -227,6 +221,20 @@ final class PinnyRecordingController: ObservableObject {
     frameWindow = nil
     barWindow?.close()
     barWindow = nil
+  }
+
+  static func hasRecordingOutput(_ url: URL) -> Bool {
+    // URL resource values may still cache the size of a newly created, empty file.
+    guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+          attributes[.type] as? FileAttributeType == .typeRegular,
+          let size = attributes[.size] as? NSNumber else { return false }
+    return size.int64Value > 0
+  }
+
+  private func finishFailedRecording() {
+    endRecordingPhase()
+    phase = .idle
+    restoreParkedPlayback()
   }
 
   private func endRecordingPhase() {
@@ -286,7 +294,7 @@ final class PinnyRecordingController: ObservableObject {
   }
 
   /// Hides the playback and opens the prep bar on the same area. The recording is only
-  /// dropped once the new one starts; leaving the prep bar brings it back.
+  /// dropped once the new one finishes; leaving the prep bar brings it back.
   private func rerecord() {
     guard let current = playback else { return }
     current.suspend()
@@ -660,7 +668,10 @@ private final class PinnyRecordingPlayback {
     Task {
       defer { isExporting = false }
       guard let url = await outputURL(for: .copy) else { return }
-      ClipboardHelper.copyMediaFile(from: url)
+      guard ClipboardHelper.copyMediaFile(from: url) else {
+        AppToastManager.shared.show(message: L10n.Common.mediaCopyFailed, style: .error)
+        return
+      }
       SoundManager.play("Pop")
       wasCopied = true
       wasExported = true
@@ -711,6 +722,7 @@ private final class PinnyRecordingPlayback {
 
   /// True when it may be dropped: already copied or saved, or the user chose Discard.
   func confirmDiscard() -> Bool {
+    guard !isExporting else { return false }
     guard !wasExported else { return true }
     NSApp.activate(ignoringOtherApps: true)
     let alert = NSAlert()

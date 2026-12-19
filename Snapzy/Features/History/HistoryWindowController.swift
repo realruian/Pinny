@@ -109,7 +109,10 @@ final class HistoryWindowController {
       case .screenshot, .gif:
         ClipboardHelper.copyImage(from: record.fileURL)
       case .video:
-        ClipboardHelper.copyMediaFile(from: record.fileURL)
+        guard ClipboardHelper.copyMediaFile(from: record.fileURL) else {
+          AppToastManager.shared.show(message: L10n.Common.mediaCopyFailed, style: .error)
+          return
+        }
       }
     } else {
       ClipboardHelper.copyFileURLs(existingRecords.map(\.fileURL))

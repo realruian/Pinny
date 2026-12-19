@@ -64,7 +64,7 @@ enum ClipboardHelper {
   /// the security-scoped handoff receivers need for sandboxed file reads.
   /// The extra URL/string representations live on the same pasteboard item and
   /// help Electron/WebView targets that inspect item-level fallback flavors.
-  static func copyMediaFile(from url: URL) {
+  static func copyMediaFile(from url: URL, to pasteboard: NSPasteboard = .general) -> Bool {
     DiagnosticLogger.shared.log(.info, .clipboard, "Copy media file", context: ["file": url.lastPathComponent])
     let fileAccess = SandboxFileAccessManager.shared.beginAccessingURL(url)
     defer { fileAccess.stop() }
@@ -72,20 +72,21 @@ enum ClipboardHelper {
     guard FileManager.default.fileExists(atPath: url.path) else {
       logger.error("ClipboardHelper: media file not found \(url.lastPathComponent)")
       DiagnosticLogger.shared.log(.error, .clipboard, "Media file not found", context: ["file": url.lastPathComponent])
-      return
+      return false
     }
 
-    let pasteboard = NSPasteboard.general
     pasteboard.clearContents()
     let didWrite = pasteboard.writeObjects([url as NSURL])
+    guard didWrite else { return false }
     addFileURLFallbackRepresentations(to: pasteboard, fileURL: url)
-    if didWrite {
+    let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL] ?? []
+    let confirmed = urls.contains { $0.standardizedFileURL == url.standardizedFileURL }
+    if confirmed, pasteboard.name == .general {
       PasteboardReferenceTracker.record(urls: [url], changeCount: pasteboard.changeCount)
     }
-
-    let readbackCount = (pasteboard.readObjects(forClasses: [NSURL.self], options: nil) as? [URL])?.count ?? 0
+    let readbackCount = urls.count
     DiagnosticLogger.shared.log(
-      didWrite && readbackCount > 0 ? .info : .warning,
+      confirmed ? .info : .warning,
       .clipboard,
       "Media file URL written to clipboard",
       context: [
@@ -96,6 +97,7 @@ enum ClipboardHelper {
         "itemTypes": pasteboard.pasteboardItems?.first?.types.map(\.rawValue).joined(separator: ",") ?? "none",
       ]
     )
+    return confirmed
   }
 
   /// Copy an image file to clipboard with both file reference and image data.

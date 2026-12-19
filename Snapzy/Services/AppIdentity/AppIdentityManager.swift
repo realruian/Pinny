@@ -12,6 +12,7 @@ import Security
 nonisolated enum AppBundleIdentity {
   static let releaseIdentifier = "com.trongduong.snapzy"
   static let debugIdentifier = "com.trongduong.snapzy.debug"
+  static let publicIdentifier = "io.github.realruian.Pinny"
   static let previewIdentifier = "com.tianruian.openshot.preview"
 
   #if DEBUG
@@ -28,6 +29,7 @@ nonisolated enum AppBundleIdentity {
     // Pinny ships an optimized Release build under the preview identity, so that identity is
     // accepted in both configurations; arbitrary IDs are still rejected.
     identifier == releaseIdentifier
+      || identifier == publicIdentifier
       || identifier == previewIdentifier
       || (debugBuild && identifier == debugIdentifier)
   }

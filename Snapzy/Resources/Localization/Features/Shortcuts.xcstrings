@@ -3384,23 +3384,6 @@
         }
       }
     },
-    "preferences-shortcuts.pinny-element-level": {
-      "comment": "Pinny capture key reference",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Larger / smaller detected area"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "扩大 / 缩小识别范围"
-          }
-        }
-      }
-    },
     "preferences-shortcuts.pinny-copy-color": {
       "comment": "Pinny capture key reference",
       "localizations": {

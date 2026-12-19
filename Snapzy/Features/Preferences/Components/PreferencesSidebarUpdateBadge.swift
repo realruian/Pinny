@@ -2,22 +2,14 @@
 //  PreferencesSidebarUpdateBadge.swift
 //  Snapzy
 //
-//  Sidebar bottom badge showing app icon, name, update channel, and quick update action.
+//  Sidebar bottom badge showing app icon, name, version, and quick update action.
 //
 
 import AppKit
-import Sparkle
 import SwiftUI
 
 struct PreferencesSidebarUpdateBadge: View {
-  @AppStorage(PreferencesKeys.updateChannel)
-  private var updateChannel: String = UpdateChannel.stable.rawValue
-
   @State private var isHovering = false
-
-  private var isBeta: Bool {
-    updateChannel == UpdateChannel.beta.rawValue
-  }
 
   private var appVersion: String {
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
@@ -51,7 +43,8 @@ struct PreferencesSidebarUpdateBadge: View {
 
               Spacer(minLength: 4)
 
-              channelBadge
+              Image(systemName: "arrow.up.right")
+                .foregroundStyle(.secondary)
             }
 
             Text(appVersion)
@@ -84,30 +77,6 @@ struct PreferencesSidebarUpdateBadge: View {
 
         Divider()
 
-        Button {
-          setChannel(.stable)
-        } label: {
-          HStack {
-            Text(L10n.PreferencesAbout.updateChannelStable)
-            if !isBeta {
-              Image(systemName: "checkmark")
-            }
-          }
-        }
-
-        Button {
-          setChannel(.beta)
-        } label: {
-          HStack {
-            Text(L10n.PreferencesAbout.updateChannelBeta)
-            if isBeta {
-              Image(systemName: "checkmark")
-            }
-          }
-        }
-
-        Divider()
-
         Button(L10n.Preferences.aboutTab) {
           PreferencesNavigationState.shared.select(.about)
         }
@@ -115,25 +84,6 @@ struct PreferencesSidebarUpdateBadge: View {
       .padding(.horizontal, 12)
       .padding(.vertical, 8)
     }
-  }
-
-  private var channelBadge: some View {
-    Text(isBeta ? "BETA" : "STABLE")
-      .font(.system(size: 9.5, weight: .bold))
-      .padding(.horizontal, 5)
-      .padding(.vertical, 1.5)
-      .foregroundStyle(isBeta ? Color.orange : Color.secondary)
-      .background(
-        Capsule()
-          .fill(isBeta ? Color.orange.opacity(0.18) : Color.secondary.opacity(0.12))
-      )
-  }
-
-  private func setChannel(_ channel: UpdateChannel) {
-    guard updateChannel != channel.rawValue else { return }
-    updateChannel = channel.rawValue
-    SnapzyConfigurationSyncCoordinator.shared.scheduleSync(reason: .explicitChange)
-    UpdaterManager.shared.checkForUpdates()
   }
 }
 

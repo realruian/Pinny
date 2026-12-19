@@ -300,8 +300,8 @@ struct PinnyRecordingPlaybackBar: View {
 
   /// Minutes and seconds, minutes unpadded: 0:12, 1:05. The recording bar uses it too.
   static func time(_ seconds: Double) -> String {
-    let total = max(0, Int(seconds.rounded(.down)))
-    return String(format: "%d:%02d", total / 60, total % 60)
+    guard seconds > 0, let total = Int(exactly: seconds.rounded(.down)) else { return "0:00" }
+    return String(format: "%ld:%02ld", total / 60, total % 60)
   }
 }
 

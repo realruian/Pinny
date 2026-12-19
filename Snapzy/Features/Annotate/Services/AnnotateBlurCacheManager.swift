@@ -209,7 +209,7 @@ final class BlurCacheManager {
       descriptor: request.descriptor
     )
 
-    DispatchQueue.global(qos: .userInitiated).async { [request] in
+    DispatchQueue.global(qos: .userInitiated).async { [weak self, request] in
       let rendered = Self.renderBlurToImage(
         bounds: request.descriptor.bounds,
         sourceCGImage: request.sourceCGImage,

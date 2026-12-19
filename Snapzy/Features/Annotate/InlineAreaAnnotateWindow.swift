@@ -1490,8 +1490,8 @@ enum InlineAreaLayout {
   /// The secondary bar is its own capsule under the toolbar: 28 pt controls + 6 pt padding.
   static let propertiesHeight: CGFloat = InlineAreaChrome.propertyControlHeight + 12
   static let controlStackSpacing: CGFloat = 8
-  static let selectionGap: CGFloat = 12
-  static let screenPadding: CGFloat = 16
+  nonisolated static let selectionGap: CGFloat = 12
+  nonisolated static let screenPadding: CGFloat = 16
   static let controlPanelOuterHorizontalInset: CGFloat = 12
   static let minimumSelectionSize: CGFloat = 24
   static func reservedControlHeight(showsProperties: Bool) -> CGFloat {

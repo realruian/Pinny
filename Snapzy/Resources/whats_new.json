@@ -2,7 +2,7 @@
   "campaigns": [
     {
       "id": "apple_notarization_v18",
-      "isEnabled": true,
+      "isEnabled": false,
       "menuTitle": "What's New: Apple Notarization",
       "screens": [
         {

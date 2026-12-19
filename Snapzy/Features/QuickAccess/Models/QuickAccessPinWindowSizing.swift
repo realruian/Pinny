@@ -9,7 +9,7 @@ import AppKit
 import Foundation
 
 enum QuickAccessPinWindowSizing {
-  static let minimumInteractiveSize = CGSize(width: 240, height: 180)
+  nonisolated static let minimumInteractiveSize = CGSize(width: 240, height: 180)
 
   private static let absoluteMaxSize = CGSize(width: 1440, height: 920)
   private static let screenMaxRatio: CGFloat = 0.8

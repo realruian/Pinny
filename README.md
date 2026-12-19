@@ -71,7 +71,7 @@ Pinny unifies region capture, UI element inspection, in-place annotation, frame-
 - **In-Place Loop Playback & On-Demand GIF Conversion**:
   - Immediately loops the recorded video in place at the exact capture bounds, with a bottom control bar offering Play/Pause, scrubbing, `MP4 / GIF` format toggle, Retake, Copy (`↩` / `⌘C`), Save (`⌘S`), and Close (`⎋`).
   - Always records high-frame-rate MP4; when switched to `GIF`, converts on the fly only when Copy or Save is triggered (showing a spinner only on the clicked button).
-  - **Reversible Retake**: Clicking "Retake" hides the player and opens the prep bar with a dedicated Back (`ArrowLeft02`) button—press `⎋` or Back to restore the previous recording; the old clip is only discarded once a new recording actually starts. Closing an unsaved/uncopied recording prompts for confirmation.
+  - **Reversible Retake**: Clicking "Retake" hides the player and opens the prep bar with a dedicated Back (`ArrowLeft02`) button—press `⎋` or Back to restore the previous recording; the old clip stays available until the new recording produces a file. Closing an unsaved/uncopied recording prompts for confirmation.
 
 ### 5. Output & Borderless Pin Windows (`F2`)
 
@@ -136,7 +136,7 @@ Pinny unifies region capture, UI element inspection, in-place annotation, frame-
 | **Recording Prep** | `↩` | Start recording current selection |
 | | `⎋` | Return to screenshot toolbar (or return to previous playback if entered via Retake) |
 | **Recording Active** | `F1` / Click Stop | Stop recording and open in-place loop playback |
-| **Playback Bar** | `↩` / `⌘C` | Copy recording in selected format (`MP4` or `GIF`) and close |
+| **Playback Bar** | `↩` / `⌘C` | Copy recording in selected format (`MP4` or `GIF`) |
 | | `⌘S` | Save recording in selected format to export directory |
 | | `⎋` | Close playback (prompts for confirmation if neither copied nor saved) |
 
@@ -153,27 +153,29 @@ Pinny unifies region capture, UI element inspection, in-place annotation, frame-
 
 ## Build & Install
 
-**Requirements**: macOS 13.0+ (macOS 26+ for native Liquid Glass), Xcode 15.0+, Apple Silicon (`arm64`).
+### Download
 
-Daily installation uses a **Release build** signed with a stable local certificate so macOS Screen Recording, Accessibility, and Microphone TCC permissions persist across updates.
+Download the DMG from [GitHub Releases](https://github.com/realruian/Pinny/releases/latest) and drag Pinny into Applications. Requires Apple Silicon and macOS 13 or later. Grant Screen Recording and Accessibility access as needed for captures and element detection.
 
-### One-Step Build, Sign & Install (Recommended)
+The public package has an ad-hoc signature and no Apple notarization. macOS may block first launch or request permissions again after an update. Check the download source and SHA-256 on the release page. Click Pinny at the bottom of the settings sidebar to check for new releases.
+
+The public app uses `io.github.realruian.Pinny`. It shares `~/.config/pinny` with local previews. System permissions are separate. Run one build at a time.
+
+### Build locally
+
+Use Xcode 26 or later and an existing stable signing identity.
 
 ```bash
-./scripts/install-pinny.sh --identity 'V2Do Dev'
+./scripts/install-pinny.sh --identity 'Your signing identity'
 ```
 
-This script automatically:
-1. Builds the optimized `Release` binary (`../build/release`);
-2. Packages `../build/preview-staged/Pinny.app` via `scripts/package-preview.py` (Bundle ID `com.tianruian.openshot.preview`, strips Sparkle auto-update, and verifies `--deep --strict` code signing);
-3. Quits any running Pinny instance, backs up the previous `/Applications/Pinny.app` to a single `.bak` bundle in `../build/preview/`, installs to `/Applications/Pinny.app`, and launches it.
+The script builds an arm64 Release and installs the local preview (`com.tianruian.openshot.preview`). It backs up the previous preview under `../build/preview/` and refuses to replace apps with another identifier. Add `--skip-build` to reuse an existing build.
 
-> If the Release binary is already built and you only need to repackage and install:
-> ```bash
-> ./scripts/install-pinny.sh --identity 'V2Do Dev' --skip-build
-> ```
+Create a public DMG from the same Release build without installing it.
 
-After installing, verify in **Settings → Permissions** and **Settings → Screenshot** that **Screen Recording** and **Accessibility** are granted and both window/element detection toggles are enabled.
+```bash
+python3 scripts/package-release.py ../build/release/Build/Products/Release/Snapzy.app ../build/packages/checkouts
+```
 
 ---
 

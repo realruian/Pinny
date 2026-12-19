@@ -9,15 +9,12 @@ import AppKit
 import SwiftUI
 
 struct AboutSettingsView: View {
-  @AppStorage(PreferencesKeys.updateChannel) private var updateChannel: String = UpdateChannel.stable.rawValue
-
   private var appVersion: String {
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
     return "Pinny \(version) (\(build))"
   }
 
-  @StateObject private var updatesViewModel = CheckForUpdatesViewModel(updater: UpdaterManager.shared.updater)
   @State private var isContributorsExpanded: Bool = false
 
   var body: some View {
@@ -71,7 +68,9 @@ struct AboutSettingsView: View {
       VStack(spacing: 10) {
         versionStatusLabel
 
-        CheckForUpdatesView(viewModel: updatesViewModel) {
+        Button {
+          UpdaterManager.shared.checkForUpdates()
+        } label: {
           HStack(spacing: 5) {
             Image(systemName: "arrow.triangle.2.circlepath")
               .font(.system(size: 11, weight: .semibold))
@@ -79,9 +78,7 @@ struct AboutSettingsView: View {
           }
         }
         .buttonStyle(.liquidGlass(emphasis: .primary, capsule: true))
-        .help(updatesViewModel.lastUpdateCheckDate
-          .map { "\(L10n.PreferencesAbout.checkedLabel): \($0.formatted(date: .abbreviated, time: .shortened))" } ??
-          L10n.PreferencesAbout.checkForUpdates)
+        .help(UpdaterManager.latestRelease.absoluteString)
       }
       .padding(.top, 6)
     }
@@ -89,24 +86,9 @@ struct AboutSettingsView: View {
   }
 
   private var versionStatusLabel: some View {
-    HStack(spacing: 6) {
-      Text(appVersion)
-        .font(.system(size: 11, weight: .regular))
-        .foregroundStyle(Color.secondary)
-
-      if let lastCheck = updatesViewModel.lastUpdateCheckDate {
-        Text("•")
-          .font(.system(size: 10))
-          .foregroundStyle(Color.secondary.opacity(0.5))
-
-        HStack(spacing: 3) {
-          Text(L10n.PreferencesAbout.checkedLabel)
-          Text(lastCheck, style: .relative)
-        }
-        .font(.system(size: 11, weight: .regular))
-        .foregroundStyle(Color.secondary)
-      }
-    }
+    Text(appVersion)
+      .font(.system(size: 11, weight: .regular))
+      .foregroundStyle(Color.secondary)
   }
 
   // MARK: - Card 1: Attribution & Special Thanks
@@ -163,42 +145,6 @@ struct AboutSettingsView: View {
 
   private var versionAndSupportCard: some View {
     VStack(spacing: 0) {
-      // Update Channel
-      HStack(alignment: .center) {
-        Text(L10n.PreferencesAbout.updateChannelTitle)
-          .font(.system(size: 13, weight: .regular))
-          .foregroundStyle(Color.primary)
-
-        Spacer()
-
-        Picker("", selection: $updateChannel) {
-          Text(L10n.PreferencesAbout.updateChannelStable).tag(UpdateChannel.stable.rawValue)
-          Text(L10n.PreferencesAbout.updateChannelBeta).tag(UpdateChannel.beta.rawValue)
-        }
-        .pickerStyle(.menu)
-        .labelsHidden()
-        .fixedSize()
-        .controlSize(.regular)
-      }
-      .padding(.horizontal, 16)
-      .padding(.vertical, 12)
-
-      if updateChannel == UpdateChannel.beta.rawValue {
-        HStack(alignment: .top, spacing: 6) {
-          Image(systemName: "exclamationmark.triangle.fill")
-            .font(.caption)
-            .foregroundColor(.orange)
-          Text(L10n.PreferencesAbout.updateChannelBetaWarning)
-            .font(.caption)
-            .foregroundColor(.orange)
-            .multilineTextAlignment(.leading)
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 10)
-      }
-
-      divider
-
       // Support & Links
       HStack(alignment: .top) {
         Text(L10n.PreferencesAbout.support)
@@ -208,25 +154,14 @@ struct AboutSettingsView: View {
         Spacer(minLength: 20)
 
         VStack(alignment: .trailing, spacing: 8) {
-          supportLink(title: L10n.PreferencesAbout.website, url: "https://snapzy.app")
           supportLink(title: L10n.PreferencesAbout.github, url: "https://github.com/realruian/Pinny")
           supportLink(title: L10n.PreferencesAbout.reportBug, url: "https://github.com/realruian/Pinny/issues")
-          supportLink(title: L10n.PreferencesAbout.discordCommunity, url: "https://discord.gg/xkWDAuJkZu")
-          supportLink(
-            title: "\(L10n.PreferencesAbout.supportTitle) ❤️",
-            url: "https://github.com/sponsors/duongductrong",
-            isHighlighted: true
-          )
         }
       }
       .padding(.horizontal, 16)
       .padding(.vertical, 12)
     }
     .cardContainer(maxWidth: 480)
-    .onChange(of: updateChannel) { _ in
-      SnapzyConfigurationSyncCoordinator.shared.scheduleSync(reason: .explicitChange)
-      UpdaterManager.shared.checkForUpdates()
-    }
   }
 
   // MARK: - Helpers

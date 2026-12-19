@@ -1351,7 +1351,7 @@ final class AreaSelectionController: NSObject {
     // Cancel any pending recapture to debounce rapid switches
     lumaRecapturingTask?.cancel()
 
-    lumaRecapturingTask = Task { @MainActor in
+    lumaRecapturingTask = Task { @MainActor [self] in
       // Wait 300ms for space-sliding / window-order animation transitions to settle
       do {
         try await Task.sleep(nanoseconds: 300_000_000)

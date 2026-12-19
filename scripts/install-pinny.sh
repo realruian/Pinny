@@ -3,9 +3,9 @@ set -euo pipefail
 
 # Build, sign, back up, and install Pinny.app to /Applications/Pinny.app.
 # Usage:
-#   ./scripts/install-pinny.sh [--identity "V2Do Dev"] [--skip-build] [--no-open]
+#   ./scripts/install-pinny.sh --identity "<signing-identity>" [--skip-build] [--no-open]
 
-IDENTITY="V2Do Dev"
+IDENTITY="${PINNY_SIGNING_IDENTITY:-}"
 SKIP_BUILD=false
 OPEN_APP=true
 
@@ -24,7 +24,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      echo "Usage: $0 [--identity <signing-identity>] [--skip-build] [--no-open]"
+      echo "Usage: $0 --identity <signing-identity> [--skip-build] [--no-open]"
       exit 0
       ;;
     *)
@@ -65,21 +65,29 @@ python3 scripts/package-preview.py --identity "$IDENTITY" --configuration Releas
 STAGED_APP="$WORKSPACE_DIR/build/preview-staged/Pinny.app"
 TARGET_APP="/Applications/Pinny.app"
 BACKUP_DIR="$WORKSPACE_DIR/build/preview"
-BACKUP_APP="$BACKUP_DIR/Pinny.before-update.$(date +%Y%m%d).app.bak"
+PREVIEW_ID="com.tianruian.openshot.preview"
 
-echo "==> Stopping running Pinny instance (if any)..."
-osascript -e 'tell application id "com.tianruian.openshot.preview" to quit' >/dev/null 2>&1 || true
-
-if [[ -d "$TARGET_APP" ]]; then
-  mkdir -p "$BACKUP_DIR"
-  rm -rf "$BACKUP_APP"
-  echo "==> Backing up existing $TARGET_APP to $BACKUP_APP..."
-  ditto "$TARGET_APP" "$BACKUP_APP"
+codesign --verify --deep --strict "$STAGED_APP"
+if [[ -e "$TARGET_APP" || -L "$TARGET_APP" ]]; then
+  current_id="$(plutil -extract CFBundleIdentifier raw "$TARGET_APP/Contents/Info.plist")"
+  if [[ -L "$TARGET_APP" || "$current_id" != "$PREVIEW_ID" ]]; then
+    echo "Refusing to overwrite a non-preview app or symbolic link at $TARGET_APP." >&2
+    exit 1
+  fi
+  if pgrep -x Pinny >/dev/null; then
+    osascript -e 'tell application id "com.tianruian.openshot.preview" to quit'
+    for ((i=0; i<50; i++)); do
+      if ! pgrep -x Pinny >/dev/null; then break; fi
+      sleep 0.1
+    done
+    if pgrep -x Pinny >/dev/null; then
+      echo "Pinny is still running. Installation cancelled." >&2
+      exit 1
+    fi
+  fi
 fi
 
-echo "==> Installing $TARGET_APP..."
-rm -rf "$TARGET_APP"
-ditto "$STAGED_APP" "$TARGET_APP"
+python3 scripts/install-preview.py "$STAGED_APP" "$TARGET_APP" "$BACKUP_DIR"
 
 if [[ "$OPEN_APP" == true ]]; then
   echo "==> Launching Pinny..."

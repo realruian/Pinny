@@ -7,7 +7,6 @@
 
 import AppKit
 import Foundation
-import Sparkle
 
 @MainActor
 enum SnapzyConfigurationExporter {
@@ -39,12 +38,6 @@ enum SnapzyConfigurationExporter {
     writer.value("show_menu_bar_icon", defaults.object(forKey: PreferencesKeys.showMenuBarIcon) as? Bool ?? true)
     writer.value("start_at_login", LoginItemManager.isEnabled)
     writer.value("export_location", SnapzyConfigurationPaths.collapsingHomePath(SandboxFileAccessManager.shared.exportLocationPath))
-
-    writer.section("updates")
-    let updater = UpdaterManager.shared.updater
-    writer.value("check_automatically", updater.automaticallyChecksForUpdates)
-    writer.value("download_automatically", updater.automaticallyDownloadsUpdates)
-    writer.value("channel", UpdaterManager.channel.rawValue)
 
     writer.section("diagnostics")
     writer.value("enabled", defaults.object(forKey: PreferencesKeys.diagnosticsEnabled) as? Bool ?? true)

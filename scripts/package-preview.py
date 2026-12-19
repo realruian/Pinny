@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Package the existing Debug build with a stable local signing identity.
 
-Usage: python3 scripts/package-preview.py --identity 'V2Do Dev' [--configuration Release]
+Usage: python3 scripts/package-preview.py --identity '<signing-identity>' [--configuration Release]
 Produces build/preview-staged/Pinny.app, replacing the previous staged copy (the
 installed app's rollback backup is made at install time); installation is separate.
 Never falls back to ad-hoc signing or modifies the keychain / TCC database.

@@ -413,7 +413,10 @@ final class PostCaptureActionHandler {
   /// Copy file to clipboard (format-aware image data for screenshots, file URL for videos)
   private func copyToClipboard(url: URL, isVideo: Bool) {
     if isVideo {
-      ClipboardHelper.copyMediaFile(from: url)
+      guard ClipboardHelper.copyMediaFile(from: url) else {
+        AppToastManager.shared.show(message: L10n.Common.mediaCopyFailed, style: .error)
+        return
+      }
       DiagnosticLogger.shared.log(
         .debug,
         .clipboard,

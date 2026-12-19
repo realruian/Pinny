@@ -769,7 +769,7 @@ final class ScreenCaptureViewModel: ObservableObject, KeyboardShortcutDelegate {
         return
       }
 
-      Task { @MainActor in
+      Task { @MainActor [self] in
         let frozenSession: FrozenAreaCaptureSession
         do {
           self.isCapturing = true

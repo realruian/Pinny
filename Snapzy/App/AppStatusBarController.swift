@@ -8,7 +8,6 @@
 import AppKit
 import Carbon
 import Combine
-import Sparkle
 import SwiftUI
 
 @MainActor
@@ -42,7 +41,6 @@ final class AppStatusBarController: ObservableObject {
 
   // Dependencies injected after setup
   private var viewModel: ScreenCaptureViewModel?
-  private var updater: SPUUpdater?
 
   var screenCaptureViewModel: ScreenCaptureViewModel? {
     viewModel
@@ -63,9 +61,8 @@ final class AppStatusBarController: ObservableObject {
   // MARK: - Public API
 
   /// Setup the status bar item with required dependencies
-  func setup(viewModel: ScreenCaptureViewModel, updater: SPUUpdater, didCrash: Bool = false) {
+  func setup(viewModel: ScreenCaptureViewModel, didCrash: Bool = false) {
     self.viewModel = viewModel
-    self.updater = updater
     self.didDetectCrash = didCrash
 
     syncStatusItemVisibility()

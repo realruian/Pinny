@@ -514,7 +514,7 @@ final class VideoEditorWindowController: NSWindowController, NSWindowDelegate {
     state.exportProgress = 0
     state.exportStatusMessage = progressOperation.initialStatusMessage
 
-    Task {
+    Task { [self] in
       var preparedSource: VideoEditorSessionStore.PreparedSourceSnapshot?
       do {
         preparedSource = try await prepareSessionSourceIfNeeded(for: state)
@@ -591,7 +591,7 @@ final class VideoEditorWindowController: NSWindowController, NSWindowDelegate {
     state.exportProgress = 0
     state.exportStatusMessage = progressOperation.initialStatusMessage
 
-    Task {
+    Task { [self] in
       do {
         try await VideoEditorExporter.exportTrimmed(state: state, to: outputURL) { [weak self] progress in
           Task { @MainActor in
