@@ -10,9 +10,11 @@
   <p>
     <img src="https://img.shields.io/badge/macOS-13.0%2B%20(Liquid%20Glass%2026%2B)-1d1d1f?logo=apple&logoColor=white" alt="macOS 13.0+" />
     <img src="https://img.shields.io/badge/Arch-Apple%20Silicon%20(arm64)-0a7cff" alt="Apple Silicon" />
-    <img src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white" alt="Swift" />
+    <img src="https://img.shields.io/badge/Xcode-26%2B-147EFB?logo=xcode&logoColor=white" alt="Xcode 26+" />
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-BSD%203--Clause-30d158" alt="BSD 3-Clause License" /></a>
   </p>
+
+  <p><a href="https://github.com/realruian/Pinny/releases/latest"><strong>Download DMG for Mac</strong></a> · <a href="https://github.com/realruian/Pinny/releases/tag/v2.1.0">2.1.0 release notes &amp; SHA-256</a></p>
 
   <p>
     <a href="#features">Features</a> •
@@ -27,7 +29,16 @@
 
 ---
 
-Pinny unifies region capture, UI element inspection, in-place annotation, frame-paced scrolling capture, in-place screen recording playback, and clipboard pinning into two global shortcuts: **`F1` Capture** and **`F2` Pin**. There is no upfront mode selector and no corner floating card—everything happens directly in place on the selected region.
+## First capture
+
+| Goal | Steps |
+|---|---|
+| Capture a window | Press **F1**, then **Tab** for whole windows. Press Tab again to return to elements. Click the highlighted target to confirm |
+| Capture a long page | Press **F1**, drag a region, choose **Scrolling Capture** and scroll down. Scroll back up to trim the end |
+| Record a GIF | Select a region, choose **Record**, press **Return** to start and **F1** to stop. Select **GIF** during playback, then copy or save |
+| Keep an image on screen | Copy an image and press **F2**, or pin a capture directly from the toolbar |
+
+**2.1.0** keeps the previous take until a new recording produces a nonempty file. If copying a recording fails, closing it still prompts you to save.
 
 ## Features
 
@@ -37,7 +48,7 @@ Pinny unifies region capture, UI element inspection, in-place annotation, frame-
   - Press `F1` to open the capture overlay across all connected displays simultaneously (~85 ms warm start in Release builds) with seamless cross-display selection dragging.
   - Hover to automatically highlight UI elements under the cursor via macOS Accessibility (`AXUIElement`). All cross-process queries run off the main thread with a `0.5 s` timeout so the UI never freezes.
   - **Scroll Wheel Hierarchy Switching**: Scroll up or down with the mouse wheel or trackpad to step through parent and child UI elements; click to lock the highlighted element, or click-and-drag to draw a custom region.
-  - **Top-Left Quick Pills**: Instant access to `Full Screen ⌘A`, `Whole Window Tab` (queries live window bounds on demand), and `Last Region R` (shown when history exists; press `,` to cycle recent regions).
+  - Press `⌘A` for the full screen. Press `Tab` to switch between elements and windows, then click to capture the highlighted target. Use `R` for the last region or `,` to cycle through recent regions.
 - **Resizing, Edge Snapping & Unified Cursors**
   - Drag empty space inside the selection to pan it directly, or drag any edge/corner to resize. Existing annotations keep their size during resize, and undo history automatically tracks top/left origin shifts.
   - Edges snap within `6 pt` to screen bounds, screen centerlines, visible window edges, and inspected element bounds with subtle trackpad haptic feedback (hold `⌘` to suspend snapping).
@@ -71,14 +82,14 @@ Pinny unifies region capture, UI element inspection, in-place annotation, frame-
 - **In-Place Loop Playback & On-Demand GIF Conversion**:
   - Immediately loops the recorded video in place at the exact capture bounds, with a bottom control bar offering Play/Pause, scrubbing, `MP4 / GIF` format toggle, Retake, Copy (`↩` / `⌘C`), Save (`⌘S`), and Close (`⎋`).
   - Always records high-frame-rate MP4; when switched to `GIF`, converts on the fly only when Copy or Save is triggered (showing a spinner only on the clicked button).
-  - **Reversible Retake**: Clicking "Retake" hides the player and opens the prep bar with a dedicated Back (`ArrowLeft02`) button—press `⎋` or Back to restore the previous recording; the old clip stays available until the new recording produces a file. Closing an unsaved/uncopied recording prompts for confirmation.
+  - **Reversible Retake**: Clicking "Retake" hides the player and opens the prep bar with a dedicated Back (`ArrowLeft02`) button—press `⎋` or Back to restore the previous recording; the old clip stays available until the new recording produces a nonempty file. If the retake fails, the previous clip returns. Closing an unsaved/uncopied recording prompts for confirmation.
 
 ### 5. Output & Borderless Pin Windows (`F2`)
 
 - **Instant Copy, Save & In-Place Pinning**
   - **Copy** (`↩` / `⌘C` / double-click empty selection space): Dismisses the overlay immediately and encodes full-resolution PNG in the background (coalescing rapid copies without writing bloated TIFF data) while embedding source screen coordinates and logical size in the pasteboard item.
   - **Pin**: Pins the current selection (with annotations) directly at its original screen position and logical size; tall scrolling captures align to the top-left of the selection and scale down proportionally if taller than the display.
-  - **Save** (`⌘S`): Saves to `~/Downloads/Pinny` (defaults to `~/Desktop/Pinny` on fresh installs, with automatic fallback if the folder is in Trash) using the `Pinny_` prefix; falls back to copying to clipboard with a toast notification if saving fails.
+  - **Save** (`⌘S`) writes to the configured export folder, initially `~/Desktop/Pinny`. Moving the folder to Trash restores the default. Filenames start with `Pinny_`. If saving fails, Pinny tries to copy the image to the clipboard and displays a notification.
 - **Borderless Sharp-Cornered Pin (`F2`)**
   - Reads images or copied image files from the clipboard and pins them on screen (waits automatically if a background `F1` copy is still finishing).
   - Restores Pinny captures at their exact original screen coordinates and logical size; centers external images without upscaling small images and scales oversized images proportionally to fit.
@@ -103,7 +114,7 @@ Pinny unifies region capture, UI element inspection, in-place annotation, frame-
 | Scroll Up / Down | Switch to parent / child UI element (`⌘` + Scroll zooms the magnifier) |
 | Left Click / Drag | Lock highlighted element, or drag a custom selection rect |
 | `⌘A` | Select full screen on the current display |
-| `Tab` | Select whole window under the cursor |
+| `Tab` | Toggle highlighting between elements and whole windows, then click to confirm |
 | `R` / `,` | Reuse last capture region / cycle recent capture regions |
 | `C` | Copy current pixel color from the magnifier |
 | `⎋` / Right Click | Cancel capture |
@@ -155,7 +166,7 @@ Pinny unifies region capture, UI element inspection, in-place annotation, frame-
 
 ### Download
 
-Download the DMG from [GitHub Releases](https://github.com/realruian/Pinny/releases/latest) and drag Pinny into Applications. Requires Apple Silicon and macOS 13 or later. Grant Screen Recording and Accessibility access as needed for captures and element detection.
+Download the DMG from [GitHub Releases](https://github.com/realruian/Pinny/releases/latest) and drag Pinny into Applications. Requires Apple Silicon and macOS 13 or later. Grant Screen Recording and Accessibility access as needed for captures and element detection. Allow microphone access if you want to record your voice.
 
 The public package has an ad-hoc signature and no Apple notarization. macOS may block first launch or request permissions again after an update. Check the download source and SHA-256 on the release page. Click Pinny at the bottom of the settings sidebar to check for new releases.
 
